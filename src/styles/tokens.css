@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Inter', Arial, sans-serif;
+  color: #1f2937;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-primary: #3A8DFF;
+  --color-primary-hover: #2679eb;
+  --color-link: #287fe8;
+  --color-text: #1f2937;
+  --color-muted: #64748b;
+  --color-error: #b42318;
+  --color-danger: #c2413a;
+  --color-success: #247a45;
+  --color-border: #e5edf7;
+  --color-input-border: #c9e1ff;
+  --color-surface: #fff;
+  --color-page: #f8fbff;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-input: 8px;
+  --radius-card: 13px;
+  --radius-pill: 999px;
+  --focus-ring: 0 0 0 3px rgba(58, 141, 255, .12);
+  --shadow-card: 0 8px 26px rgba(30, 64, 110, .05);
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getOffres } from '../api/offresApi.js';
 import { getApiErrorMessage } from '../api/apiError.js';
+import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 import OfferCard from '../components/OfferCard.jsx';
@@ -17,9 +18,13 @@ export default function EtudiantOffresPage() {
     setLoading(true);
     setError('');
     try {
-      setOffres(await getOffres(filtres));
+      setOffres(objectArrayOrThrow(await getOffres(filtres)).filter((offre) =>
+        (typeof offre.id === 'number' || typeof offre.id === 'string')
+        && typeof offre.titre === 'string' && typeof offre.nomEntreprise === 'string'
+        && typeof offre.secteur === 'string' && Number.isFinite(Number(offre.duree))
+        && typeof offre.dateLimite === 'string'));
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError));
     } finally {
       setLoading(false);
     }

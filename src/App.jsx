@@ -13,6 +13,7 @@ import EntrepriseCandidaturesPage from './pages/EntrepriseCandidaturesPage.jsx';
 import AppLayout from './components/AppLayout.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
   return (
@@ -37,7 +38,7 @@ export default function App() {
       <Route path="/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AppLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
       </Route>
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </ErrorBoundary>
   );

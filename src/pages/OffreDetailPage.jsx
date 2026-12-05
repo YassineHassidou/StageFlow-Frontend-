@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getOffre } from '../api/offresApi.js';
 import { getMesCandidatures, postuler } from '../api/candidaturesApi.js';
 import { getApiErrorMessage } from '../api/apiError.js';
+import { isInvalidApiResponse, isObjectRecord, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 
@@ -26,12 +27,21 @@ export default function OffreDetailPage() {
     setCandidatureEnvoyee(false);
     setFormOuvert(false);
     setErreurCandidature('');
-    Promise.all([getOffre(id), getMesCandidatures()]).then(([data, candidatures]) => {
+    Promise.all([getOffre(id), getMesCandidatures()]).then(([data, candidatureData]) => {
       if (!active) return;
+      const candidatures = objectArrayOrThrow(candidatureData);
+      if (!isObjectRecord(data) || data.id == null || typeof data.titre !== 'string'
+        || typeof data.description !== 'string' || typeof data.secteur !== 'string'
+        || typeof data.nomEntreprise !== 'string' || typeof data.dateLimite !== 'string'
+        || typeof data.datePublication !== 'string' || !Number.isFinite(Number(data.duree))) {
+        const invalidResponse = new Error('Réponse offre invalide.');
+        invalidResponse.code = 'INVALID_API_RESPONSE';
+        throw invalidResponse;
+      }
       setOffre(data);
-      setCandidatureEnvoyee(candidatures.some((candidature) => String(candidature.offreId) === String(id)));
+      setCandidatureEnvoyee(candidatures.some((candidature) => String(candidature?.offreId) === String(id)));
     })
-      .catch((requestError) => { if (active) setError(getApiErrorMessage(requestError)); })
+      .catch((requestError) => { if (active) setError(isInvalidApiResponse(requestError) ? 'Les informations reçues pour cette offre sont invalides.' : getApiErrorMessage(requestError)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id]);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createOffre, getOffre, updateOffre } from '../api/offresApi.js';
 import { getApiErrorMessage, getFieldErrors } from '../api/apiError.js';
+import { isInvalidApiResponse, isObjectRecord } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 
@@ -33,8 +34,13 @@ export default function OffreFormPage({ mode }) {
     if (!edition) return undefined;
     let active = true;
     getOffre(id).then((offre) => {
-      if (active) setValues({ titre: offre.titre || '', description: offre.description || '', duree: String(offre.duree ?? ''), secteur: offre.secteur || '', dateLimite: offre.dateLimite || '' });
-    }).catch((requestError) => { if (active) setError(getApiErrorMessage(requestError)); })
+      if (active && !isObjectRecord(offre)) {
+        const invalidResponse = new Error('Réponse offre invalide.');
+        invalidResponse.code = 'INVALID_API_RESPONSE';
+        throw invalidResponse;
+      }
+      if (active) setValues({ titre: typeof offre.titre === 'string' ? offre.titre : '', description: typeof offre.description === 'string' ? offre.description : '', duree: Number.isFinite(Number(offre.duree)) ? String(offre.duree) : '', secteur: typeof offre.secteur === 'string' ? offre.secteur : '', dateLimite: typeof offre.dateLimite === 'string' ? offre.dateLimite : '' });
+    }).catch((requestError) => { if (active) setError(isInvalidApiResponse(requestError) ? 'Les informations reçues pour cette offre sont invalides.' : getApiErrorMessage(requestError)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [edition, id]);

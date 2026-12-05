@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMesCandidatures } from '../api/candidaturesApi.js';
 import { getCandidatureErrorMessage } from '../api/apiError.js';
+import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 import StatutBadge from '../components/StatutBadge.jsx';
@@ -13,8 +14,11 @@ export default function EtudiantCandidaturesPage() {
 
   useEffect(() => {
     let active = true;
-    getMesCandidatures().then((data) => { if (active) setCandidatures(data); })
-      .catch((requestError) => { if (active) setError(getCandidatureErrorMessage(requestError)); })
+    getMesCandidatures().then((data) => { if (active) setCandidatures(objectArrayOrThrow(data).filter((item) =>
+      item.id != null && item.offreId != null && typeof item.offreTitre === 'string'
+      && typeof item.nomEntreprise === 'string' && typeof item.dateCandidature === 'string'
+      && typeof item.statut === 'string')); })
+      .catch((requestError) => { if (active) setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les candidatures est invalide.' : getCandidatureErrorMessage(requestError)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);

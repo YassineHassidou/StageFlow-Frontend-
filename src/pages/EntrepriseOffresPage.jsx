@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteOffre, getMesOffres } from '../api/offresApi.js';
 import { getApiErrorMessage } from '../api/apiError.js';
+import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 
@@ -16,8 +17,11 @@ export default function EntrepriseOffresPage() {
   async function chargerOffres() {
     setLoading(true);
     setError('');
-    try { setOffres(await getMesOffres()); }
-    catch (requestError) { setError(getApiErrorMessage(requestError)); }
+    try { setOffres(objectArrayOrThrow(await getMesOffres()).filter((offre) =>
+      offre.id != null && typeof offre.titre === 'string' && typeof offre.secteur === 'string'
+      && typeof offre.dateLimite === 'string' && Number.isFinite(Number(offre.duree))
+      && Number.isFinite(Number(offre.nombreCandidatures)))); }
+    catch (requestError) { setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError)); }
     finally { setLoading(false); }
   }
 

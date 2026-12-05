@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { accepterCandidature, getCandidaturesEntreprise, refuserCandidature } from '../api/candidaturesApi.js';
 import { getMesOffres } from '../api/offresApi.js';
 import { getApiErrorMessage, getCandidatureErrorMessage } from '../api/apiError.js';
+import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
 import StatutBadge from '../components/StatutBadge.jsx';
@@ -27,10 +28,15 @@ export default function EntrepriseCandidaturesPage() {
     Promise.all([getCandidaturesEntreprise(offreId), getMesOffres()])
       .then(([applications, companyOffers]) => {
         if (!active) return;
-        setCandidatures(applications);
-        setOffres(companyOffers);
+        setCandidatures(objectArrayOrThrow(applications).filter((item) => item.id != null
+          && typeof item.etudiantNom === 'string' && typeof item.etudiantPrenom === 'string'
+          && typeof item.etudiantFiliere === 'string' && typeof item.etudiantEmail === 'string'
+          && typeof item.offreTitre === 'string' && typeof item.dateCandidature === 'string'
+          && typeof item.statut === 'string' && (item.etudiantTelephone == null || typeof item.etudiantTelephone === 'string')
+          && (item.cv == null || typeof item.cv === 'string')));
+        setOffres(objectArrayOrThrow(companyOffers).filter((item) => item.id != null && typeof item.titre === 'string'));
       })
-      .catch((requestError) => { if (active) setError(getApiErrorMessage(requestError)); })
+      .catch((requestError) => { if (active) setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les candidatures ou les offres est invalide.' : getApiErrorMessage(requestError)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [offreId]);
@@ -49,8 +55,10 @@ export default function EntrepriseCandidaturesPage() {
       const updated = refuser
         ? await refuserCandidature(candidature.id)
         : await accepterCandidature(candidature.id);
+      const updatedStatus = ['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE'].includes(updated?.statut)
+        ? updated.statut : decision;
       setCandidatures((current) => current.map((item) => item.id === candidature.id
-        ? { ...item, ...(updated || {}), statut: updated?.statut || decision }
+        ? { ...item, statut: updatedStatus }
         : item));
       if (refuser) setSelectionRefus(null);
     } catch (requestError) {

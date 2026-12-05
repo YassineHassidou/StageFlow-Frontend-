@@ -1,0 +1,96 @@
+.primary-button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-input);
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.primary-button:hover { background: var(--color-primary-hover); text-decoration: none; }
+.primary-button:disabled { opacity: .7; cursor: wait; }
+.secondary-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  border: 1px solid #cfe2fb;
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--color-link);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.secondary-button:hover { border-color: var(--color-primary); background: #f5f9ff; text-decoration: none; }
+.primary-button:focus-visible, .secondary-button:focus-visible { outline: 3px solid rgba(58, 141, 255, .25); outline-offset: 2px; }
+
+.auth-form input, .search-field input, .form-field input, .form-field textarea, .admin-search input, .offer-filter select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-input);
+  outline: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+.auth-form input:focus, .search-field input:focus, .form-field input:focus, .form-field textarea:focus, .admin-search input:focus, .offer-filter select:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+.form-field textarea { min-height: 144px; resize: vertical; line-height: 1.55; }
+.error-message { margin: 0; color: var(--color-error); font-size: 14px; line-height: 1.5; }
+
+.auth-card, .offer-card, .detail-card, .confirm-modal {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.auth-card { width: min(100%, 440px); padding: 38px; border-radius: 16px; box-shadow: 0 14px 45px rgba(30, 64, 110, .08); }
+.offer-card { display: flex; min-height: 250px; flex-direction: column; align-items: flex-start; padding: 22px; box-shadow: 0 5px 18px rgba(30, 64, 110, .04); }
+.detail-card { padding: clamp(24px, 5vw, 46px); border-radius: 15px; }
+.confirm-modal { width: min(100%, 440px); padding: 26px; border-radius: 14px; box-shadow: 0 20px 60px rgba(15, 23, 42, .22); }
+.confirm-modal h2 { margin: 0 0 10px; color: #1e293b; font-size: 20px; }
+.confirm-modal > p { margin: 0 0 18px; color: var(--color-muted); font-size: 14px; line-height: 1.5; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.offers-table, .applications-table, .admin-table { width: 100%; border-collapse: collapse; background: var(--color-surface); text-align: left; }
+.offers-table th, .offers-table td, .applications-table th, .applications-table td, .admin-table th, .admin-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #edf1f6;
+  color: #566579;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.offers-table th, .applications-table th, .admin-table th { background: #f6f9fd; color: var(--color-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.offers-table tr:last-child td, .applications-table tr:last-child td, .admin-table tr:last-child td { border-bottom: 0; }
+.offers-table td, .offers-table th { white-space: nowrap; }
+.applications-table td a { font-weight: 600; }
+.admin-table td:nth-child(1), .admin-table td:nth-child(4) { color: #27364a; }
+
+.status-badge, .user-status-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status-pending { background: #fff4df; color: #a75b00; }
+.status-accepted, .user-status-active { background: #e8f7ed; color: var(--color-success); }
+.status-refused, .user-status-blocked { background: #ffeded; color: var(--color-error); }
+.status-unknown { background: #eef2f6; color: var(--color-muted); }
+
+.modal-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: var(--space-5); background: rgba(20, 34, 53, .42); }
+.modal-actions, .form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: 22px; }
+.danger-button { min-height: 42px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-input); background: var(--color-danger); color: #fff; cursor: pointer; font: inherit; font-weight: 600; }
+.danger-button:disabled, .modal-actions .secondary-button:disabled { opacity: .65; cursor: wait; }

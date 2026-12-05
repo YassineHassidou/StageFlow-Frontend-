@@ -43,8 +43,14 @@ export default function AdminHome() {
         if (!Array.isArray(listeEtudiants) || !Array.isArray(listeEntreprises)) {
           throw new Error('Réponse utilisateurs invalide');
         }
-        setEtudiants(listeEtudiants);
-        setEntreprises(listeEntreprises);
+        setEtudiants(listeEtudiants.filter((user) => user && typeof user === 'object' && !Array.isArray(user)
+          && user.id != null && typeof user.nom === 'string' && typeof user.prenom === 'string'
+          && typeof user.filiere === 'string' && typeof user.email === 'string'
+          && (user.telephone == null || typeof user.telephone === 'string') && typeof user.actif === 'boolean'));
+        setEntreprises(listeEntreprises.filter((user) => user && typeof user === 'object' && !Array.isArray(user)
+          && user.id != null && typeof user.nomEntreprise === 'string' && typeof user.secteur === 'string'
+          && typeof user.email === 'string' && (user.siteWeb == null || typeof user.siteWeb === 'string')
+          && typeof user.actif === 'boolean'));
       })
       .catch(() => { if (active) setError('Impossible de charger les utilisateurs'); })
       .finally(() => { if (active) setLoading(false); });
@@ -61,8 +67,9 @@ export default function AdminHome() {
 
   function mettreAJourUtilisateur(type, id, userMisAJour, actifParDefaut) {
     const setter = type === 'etudiants' ? setEtudiants : setEntreprises;
+    const actif = typeof userMisAJour?.actif === 'boolean' ? userMisAJour.actif : actifParDefaut;
     setter((current) => current.map((user) => user.id === id
-      ? { ...user, ...(userMisAJour || {}), actif: userMisAJour?.actif ?? actifParDefaut }
+      ? { ...user, actif }
       : user));
   }
 
