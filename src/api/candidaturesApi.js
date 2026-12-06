@@ -1,8 +1,13 @@
 import axiosClient from './axiosClient.js';
 
-export async function postuler(offreId, data = {}) {
-  const { data: candidature } = await axiosClient.post(`/api/offres/${offreId}/candidatures`, data);
-  return candidature;
+export async function postuler(offreId, formData) {
+  const { data } = await axiosClient.post(`/api/offres/${offreId}/candidatures`, formData);
+  return data;
+}
+
+export async function telechargerCvCandidature(id) {
+  const { data } = await axiosClient.get(`/api/candidatures/${id}/cv`, { responseType: 'blob' });
+  return data;
 }
 
 export async function getMesCandidatures() {

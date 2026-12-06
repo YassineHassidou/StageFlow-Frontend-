@@ -9,7 +9,7 @@ const HOME_BY_ROLE = { ETUDIANT: '/etudiant', ENTREPRISE: '/entreprise', ADMIN: 
 const studentFields = [
   { name: 'nom', label: 'Nom', required: true }, { name: 'prenom', label: 'Prénom', required: true },
   { name: 'filiere', label: 'Filière', required: true }, { name: 'telephone', label: 'Téléphone', required: true },
-  { name: 'niveau', label: 'Niveau', required: false }, { name: 'cv', label: 'CV (lien)', required: false },
+  { name: 'niveau', label: 'Niveau', required: false },
   { name: 'email', label: 'Email', type: 'email', required: true }, { name: 'motDePasse', label: 'Mot de passe', type: 'password', required: true },
 ];
 const companyFields = [

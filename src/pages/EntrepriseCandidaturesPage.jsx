@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { accepterCandidature, getCandidaturesEntreprise, refuserCandidature } from '../api/candidaturesApi.js';
+import { accepterCandidature, getCandidaturesEntreprise, refuserCandidature, telechargerCvCandidature } from '../api/candidaturesApi.js';
 import { getMesOffres } from '../api/offresApi.js';
 import { getApiErrorMessage, getCandidatureErrorMessage } from '../api/apiError.js';
 import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
@@ -19,6 +19,8 @@ export default function EntrepriseCandidaturesPage() {
   const [selectionRefus, setSelectionRefus] = useState(null);
   const [erreurRefus, setErreurRefus] = useState('');
   const [candidatureEnCours, setCandidatureEnCours] = useState(null);
+  const [cvEnCours, setCvEnCours] = useState(null);
+  const [cvError, setCvError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -33,7 +35,7 @@ export default function EntrepriseCandidaturesPage() {
           && typeof item.etudiantFiliere === 'string' && typeof item.etudiantEmail === 'string'
           && typeof item.offreTitre === 'string' && typeof item.dateCandidature === 'string'
           && typeof item.statut === 'string' && (item.etudiantTelephone == null || typeof item.etudiantTelephone === 'string')
-          && (item.cv == null || typeof item.cv === 'string')));
+          && typeof item.aCv === 'boolean' && (item.cvNomOriginal == null || typeof item.cvNomOriginal === 'string')));
         setOffres(objectArrayOrThrow(companyOffers).filter((item) => item.id != null && typeof item.titre === 'string'));
       })
       .catch((requestError) => { if (active) setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les candidatures ou les offres est invalide.' : getApiErrorMessage(requestError)); })
@@ -44,6 +46,18 @@ export default function EntrepriseCandidaturesPage() {
   function filtrer(event) {
     const value = event.target.value;
     setSearchParams(value ? { offreId: value } : {});
+  }
+
+  async function telecharger(candidature) {
+    setCvEnCours(candidature.id); setCvError('');
+    try {
+      const blob = await telechargerCvCandidature(candidature.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = candidature.cvNomOriginal || 'cv';
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    } catch (requestError) { setCvError(getCandidatureErrorMessage(requestError)); }
+    finally { setCvEnCours(null); }
   }
 
   async function traiterCandidature(candidature, decision) {
@@ -78,13 +92,13 @@ export default function EntrepriseCandidaturesPage() {
         </select>
       </label>
     </div>
-    <BackendError message={error || actionError} />
+    <BackendError message={error || actionError || cvError} />
     {loading ? <LoadingMessage>Chargement des candidatures…</LoadingMessage> : !error && (candidatures.length ? <div className="table-wrap"><table className="applications-table company-applications-table">
       <thead><tr><th>Étudiant</th><th>Filière</th><th>Offre</th><th>Date</th><th>CV</th><th>Statut</th><th>Actions</th></tr></thead>
       <tbody>{candidatures.map((candidature) => <tr key={candidature.id}>
         <td className="table-title">{candidature.etudiantPrenom} {candidature.etudiantNom}<span className="student-email">{candidature.etudiantEmail}</span>{candidature.etudiantTelephone && <span className="student-email">{candidature.etudiantTelephone}</span>}</td>
         <td>{candidature.etudiantFiliere}</td><td>{candidature.offreTitre}</td><td><time dateTime={candidature.dateCandidature}>{candidature.dateCandidature}</time></td>
-        <td>{candidature.cv ? <a href={candidature.cv} target="_blank" rel="noopener noreferrer">Voir le CV</a> : <span className="muted-value">Aucun CV</span>}</td>
+        <td>{candidature.aCv ? <button type="button" className="download-button" disabled={cvEnCours === candidature.id} onClick={() => telecharger(candidature)}>{cvEnCours === candidature.id ? 'Téléchargement…' : 'Télécharger le CV'}</button> : <span className="muted-value">Aucun CV</span>}</td>
         <td><StatutBadge statut={candidature.statut} /></td>
         <td>{candidature.statut === 'EN_ATTENTE' ? <div className="decision-actions">
           <button type="button" className="accept-button" disabled={candidatureEnCours === candidature.id} onClick={() => traiterCandidature(candidature, 'ACCEPTEE')}>{candidatureEnCours === candidature.id ? 'Mise à jour…' : 'Accepter'}</button>

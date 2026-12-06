@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import EtudiantHome from './pages/EtudiantHome.jsx';
@@ -14,12 +14,14 @@ import AppLayout from './components/AppLayout.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import EtudiantProfilPage from './pages/EtudiantProfilPage.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 
 export default function App() {
   return (
     <ErrorBoundary>
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/etudiant" element={<ProtectedRoute allowedRoles={['ETUDIANT']}><AppLayout /></ProtectedRoute>}>
@@ -27,6 +29,7 @@ export default function App() {
         <Route path="offres" element={<EtudiantOffresPage />} />
         <Route path="offres/:id" element={<OffreDetailPage />} />
         <Route path="candidatures" element={<EtudiantCandidaturesPage />} />
+        <Route path="profil" element={<EtudiantProfilPage />} />
       </Route>
       <Route path="/entreprise" element={<ProtectedRoute allowedRoles={['ENTREPRISE']}><AppLayout /></ProtectedRoute>}>
         <Route index element={<EntrepriseHome />} />
