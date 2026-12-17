@@ -10,7 +10,7 @@ const axiosClient = axios.create({
 
 axiosClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('stageflow_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !config.url?.startsWith('/api/auth/')) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -43,6 +43,9 @@ axiosClient.interceptors.response.use(
     const isLoginRequest = /\/api\/auth\/login(?:[?#]|$)/.test(requestUrl);
     const isProtectedRequest = requestUrl.includes('/api/') && !requestUrl.includes('/api/auth/');
     const message = backendMessage(error);
+    // Une réponse tardive d’une ancienne session ne doit pas déconnecter la nouvelle.
+    const token = localStorage.getItem('stageflow_token');
+    if (token && error.config?.headers?.Authorization !== `Bearer ${token}`) return Promise.reject(error);
 
     if (!isLoginRequest && isProtectedRequest && status === 401) {
       redirectToLogin(messageIndicatesBlockedAccount(message) ? message : SESSION_EXPIRED_MESSAGE);

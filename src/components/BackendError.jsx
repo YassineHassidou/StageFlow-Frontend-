@@ -4,7 +4,7 @@ export function getBackendError(error) {
   const backendMessage = typeof data?.message === 'string' ? data.message
     : typeof data?.detail === 'string' ? data.detail : '';
   if ((status === 401 || status === 403) && /(bloqu|désactiv|desactiv|suspend|inactif|non[\s_-]*actif|locked|disabled)/i.test(backendMessage)) return backendMessage;
-  if (status === 401) return 'Email ou mot de passe incorrect';
+  if (status === 401) return backendMessage || 'Adresse e-mail ou mot de passe incorrect.';
   if (status === 403) return backendMessage || 'Vous n’êtes pas autorisé à vous connecter.';
   if (status === 409) return 'Cet email est déjà utilisé';
   if (status === 400) {

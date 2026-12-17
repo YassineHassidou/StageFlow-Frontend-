@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'stageflow_session';
@@ -30,6 +30,19 @@ function readSession() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readSession);
 
+  useEffect(() => {
+    // Un changement de compte doit aussi retirer les données privées de l’ancien écran.
+    function synchroniser(event) {
+      if (event.storageArea !== localStorage || (event.key && event.key !== STORAGE_KEY)) return;
+      const session = readSession();
+      if (session?.token !== user?.token) {
+        window.location.replace(session ? '/' : '/login');
+      }
+    }
+    window.addEventListener('storage', synchroniser);
+    return () => window.removeEventListener('storage', synchroniser);
+  }, [user?.token]);
+
   function login(session) {
     const roles = ['ETUDIANT', 'ENTREPRISE', 'ADMIN'];
     if (!session || typeof session.token !== 'string' || !session.token
@@ -37,14 +50,14 @@ export function AuthProvider({ children }) {
       throw new Error('La réponse de connexion est invalide.');
     }
     const normalized = { token: session.token, role: session.role, id: session.id, email: session.email };
+    if (typeof session.actif === 'boolean') normalized.actif = session.actif;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
     localStorage.setItem('stageflow_token', normalized.token);
     setUser(normalized);
   }
 
   function logout() {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('stageflow_token');
+    clearStoredSession();
     setUser(null);
   }
 

@@ -7,7 +7,7 @@
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-input);
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -86,6 +86,8 @@
 
 .status-badge, .user-status-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .status-pending { background: #fff4df; color: #a75b00; }
+.status-open, .visibility-visible { background: #e8f7ed; color: var(--color-success); }
+.status-closed, .visibility-hidden { background: #eef2f6; color: var(--color-muted); }
 .status-accepted, .user-status-active { background: #e8f7ed; color: var(--color-success); }
 .status-refused, .user-status-blocked { background: #ffeded; color: var(--color-error); }
 .status-unknown { background: #eef2f6; color: var(--color-muted); }
@@ -94,3 +96,173 @@
 .modal-actions, .form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: 22px; }
 .danger-button { min-height: 42px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-input); background: var(--color-danger); color: #fff; cursor: pointer; font: inherit; font-weight: 600; }
 .danger-button:disabled, .modal-actions .secondary-button:disabled { opacity: .65; cursor: wait; }
+
+.profile-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+}
+.profile-fieldset legend {
+  width: 100%;
+  padding: 0 0 var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+.profile-field-wide { grid-column: 1 / -1; }
+.form-hint { margin: 0; color: var(--color-muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.motivation-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.application-form .application-fields { display: grid; gap: var(--space-4); }
+.application-success[role="status"] { flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.application-unavailable { margin: var(--space-6) 0 0; color: var(--color-muted); }
+.candidature-details.confirm-modal { width: min(640px, calc(100% - var(--space-8))); max-height: 85vh; overflow: auto; }
+.candidature-details::backdrop { background: rgba(20, 34, 53, .42); }
+.candidature-details-list dd, .student-record-text { overflow-wrap: anywhere; }
+.student-record-text { white-space: pre-wrap; }
+.applications-table .text-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+.profile-cv { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+.profile-cv h2 { margin: 0; color: var(--color-text); font-size: 21px; }
+.profile-cv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.profile-cv-icon {
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--radius-input);
+  background: var(--color-page);
+  color: var(--color-primary);
+}
+.profile-cv-file { display: grid; min-width: 0; flex: 1 1 180px; justify-items: start; gap: var(--space-2); }
+.profile-cv-name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.profile-cv-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.profile-cv-picker {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-page);
+}
+.profile-cv-picker .profile-cv-icon { background: var(--color-surface); }
+.profile-cv-selection { flex-wrap: wrap; justify-content: flex-start; }
+.profile-cv-error { margin: 0; }
+.profile-cv button:disabled { cursor: not-allowed; }
+.profile-cv .text-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.candidature-cv, .candidature-cv-options { display: grid; gap: var(--space-3); }
+.candidature-cv-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.candidature-cv-option:has(input:checked) { border-color: var(--color-primary); background: var(--color-page); }
+.candidature-cv-option:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.candidature-cv-option input { flex: 0 0 auto; margin: var(--space-1) 0 0; accent-color: var(--color-primary); }
+.candidature-cv-option .profile-cv-icon { flex-basis: 32px; height: 32px; }
+.candidature-cv-option-text { display: grid; gap: var(--space-1); min-width: 0; font-size: 14px; }
+.candidature-cv .file-input { min-width: 0; }
+.candidature-cv .text-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.status-in-progress { background: #e8f2ff; color: #1d4ed8; }
+.status-completed { background: #f2ebff; color: #6d28d9; }
+.offre-capacity { display: grid; justify-items: start; gap: var(--space-1); font-size: 13px; }
+.stage-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); min-width: 0; max-width: 100%; }
+.stage-filters .offer-filter { min-width: 175px; }
+.stage-filters select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.stage-decision { display: grid; gap: var(--space-1); }
+.stage-decision .form-hint { max-width: 220px; white-space: normal; }
+.stage-confirmation { width: min(440px, calc(100% - var(--space-8))); max-height: 85vh; overflow: auto; }
+.stage-confirmation::backdrop { background: rgba(20, 34, 53, .42); }
+.stage-confirmation h2, .stage-confirmation p { overflow-wrap: anywhere; }
+.stage-confirmation .modal-actions { flex-wrap: wrap; }
+.stage-confirmation .modal-actions button { min-width: 0; white-space: normal; }
+.admin-stages-table td:first-child { min-width: 155px; }
+.admin-stages-table td:nth-child(2), .admin-stages-table td:nth-child(3) { min-width: 135px; }
+.admin-stages-table td:nth-child(4) { white-space: nowrap; }
+.admin-stages-table td:nth-child(-n + 3), .company-applications-table .table-title, .candidature-details dd { overflow-wrap: anywhere; }
+.stage-notice { margin-bottom: var(--space-4); }
+.admin-stages-table td:nth-child(6) { width: 24%; }
+.convention-envoi { overflow-wrap: anywhere; }
+.convention-envoi .status-badge { white-space: normal; }
+.convention-envoi p { margin: var(--space-2) 0 0; }
+.convention-envoi .profile-details { margin: var(--space-3) 0 0; }
+.convention-envoi-details h3 { margin-bottom: var(--space-3); }
+.convention-envoi-warning {
+  padding: var(--space-2);
+  border-radius: var(--radius-input);
+  background: #fff4df;
+  color: #754200;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 860px) {
+  .admin-stages-table, .admin-stages-table tbody { display: block; }
+  .admin-stages-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-stages-table tbody tr { display: grid; gap: var(--space-2); padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .admin-stages-table tbody tr:last-child { border-bottom: 0; }
+  .admin-stages-table tbody td:nth-child(n) { display: block; width: auto; min-width: 0; padding: 0; border: 0; white-space: normal; }
+  .admin-stages-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-weight: 600; }
+  .admin-stages-table .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+}
+.stage-evaluation-action { justify-self: start; min-height: 34px; padding: 0 var(--space-2); font-size: 12px; }
+.evaluation-modal.confirm-modal { width: min(580px, calc(100% - var(--space-8))); }
+.evaluation-modal .profile-details { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: var(--space-4) 0; gap: var(--space-3); }
+.evaluation-form { display: grid; gap: var(--space-4); }
+.evaluation-form .modal-actions, .evaluation-form .field-error { margin: 0; }
+.evaluation-form .form-submit { min-height: 44px; height: auto; padding-block: var(--space-2); }
+.evaluation-note { display: flex; align-items: center; gap: var(--space-2); }
+.evaluation-note input { width: 6rem; }
+.evaluation-counter { text-align: right; }
+.evaluation-details, .candidature-convention {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-page);
+}
+.evaluation-details h3, .candidature-convention h3 { margin: 0; font-size: 16px; }
+.evaluation-details .profile-details { margin: var(--space-3) 0 0; }
+.evaluation-details .form-hint, .candidature-convention .form-hint { margin-top: var(--space-3); }
+.evaluation-score { color: var(--color-link); }
+.profile-stage-link { display: inline-block; margin: var(--space-3); font-size: 14px; }
+.admin-user-tabs { flex-wrap: wrap; }
+.admin-user-tabs .admin-tab { min-width: 0; }
+.admin-user-search { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--space-5); }
+.admin-user-search .admin-search { width: min(440px, 100%); min-width: 0; margin: 0; }
+.admin-user-search input { min-width: 0; }
+.admin-users-table td { overflow-wrap: anywhere; }
+.admin-users-table td:nth-child(1), .admin-users-table td:nth-child(2) { min-width: 130px; }
+.admin-role-badge { background: #edf5ff; color: var(--color-link); }
+.admin-action-edit { border-color: var(--color-input-border); color: var(--color-link); }
+.admin-action-edit:hover { background: var(--color-page); }
+.admin-users-table button:focus-visible, .admin-user-tabs .admin-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.admin-user-edit.confirm-modal { width: min(520px, calc(100% - var(--space-8))); }
+.admin-user-summary { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.admin-user-edit-form { display: grid; gap: var(--space-4); }
+.admin-user-edit-form .modal-actions, .admin-user-edit-form .field-error { margin: 0; }
+.admin-user-edit-form .form-submit { min-height: 44px; height: auto; padding-block: var(--space-2); }
+.admin-convention { margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-5); }
+.admin-convention .state-message { margin: 0; padding: var(--space-2) 0; text-align: left; }
+.admin-convention-retry { justify-self: start; }
+.admin-convention .profile-cv-actions { align-items: start; }
+.convention-download { min-width: 0; }
+.convention-download .secondary-button { max-width: 100%; white-space: normal; }
+.candidature-convention { margin-bottom: var(--space-4); }
+.candidature-convention .convention-download { margin-top: var(--space-3); }
+@media (max-width: 620px) {
+  .profile-fields { grid-template-columns: 1fr; }
+  .profile-cv-actions { width: 100%; }
+  .profile-cv-actions button { flex: 1 1 auto; min-width: 0; white-space: normal; }
+}

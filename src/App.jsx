@@ -16,6 +16,8 @@ import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import EtudiantProfilPage from './pages/EtudiantProfilPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
+import AdminOffresPage from './pages/AdminOffresPage.jsx';
+import AdminCandidaturesPage from './pages/AdminCandidaturesPage.jsx';
 
 export default function App() {
   return (
@@ -40,6 +42,8 @@ export default function App() {
       </Route>
       <Route path="/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AppLayout /></ProtectedRoute>}>
         <Route index element={<AdminHome />} />
+        <Route path="offres" element={<AdminOffresPage />} />
+        <Route path="candidatures" element={<AdminCandidaturesPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { deleteOffre, getMesOffres } from '../api/offresApi.js';
+import { cloturerOffre, deleteOffre, getMesOffres } from '../api/offresApi.js';
 import { getApiErrorMessage } from '../api/apiError.js';
 import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
 import BackendError from '../components/BackendError.jsx';
 import LoadingMessage from '../components/LoadingMessage.jsx';
+import StatutBadge from '../components/StatutBadge.jsx';
+import OffreCapacity from '../components/OffreCapacity.jsx';
+import { formatStageDate } from '../api/stageDates.js';
+import ConfirmationModal from '../components/ConfirmationModal.jsx';
 
 export default function EntrepriseOffresPage() {
   const [offres, setOffres] = useState([]);
@@ -13,19 +17,29 @@ export default function EntrepriseOffresPage() {
   const [selection, setSelection] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [selectionCloture, setSelectionCloture] = useState(null);
+  const [clotureEnCours, setClotureEnCours] = useState(false);
+  const [erreurCloture, setErreurCloture] = useState('');
 
-  async function chargerOffres() {
+  async function chargerOffres(signal) {
     setLoading(true);
     setError('');
-    try { setOffres(objectArrayOrThrow(await getMesOffres()).filter((offre) =>
+    try {
+      const resultats = await getMesOffres(signal);
+      if (signal.aborted) return;
+      setOffres(objectArrayOrThrow(resultats).filter((offre) =>
       offre.id != null && typeof offre.titre === 'string' && typeof offre.secteur === 'string'
       && typeof offre.dateLimite === 'string' && Number.isFinite(Number(offre.duree))
       && Number.isFinite(Number(offre.nombreCandidatures)))); }
-    catch (requestError) { setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError)); }
-    finally { setLoading(false); }
+    catch (requestError) { if (!signal.aborted) setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError)); }
+    finally { if (!signal.aborted) setLoading(false); }
   }
 
-  useEffect(() => { chargerOffres(); }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    chargerOffres(controller.signal);
+    return () => controller.abort();
+  }, []);
 
   async function confirmerSuppression() {
     if (!selection) return;
@@ -36,8 +50,20 @@ export default function EntrepriseOffresPage() {
       setOffres((current) => current.filter((offre) => offre.id !== selection.id));
       setSelection(null);
     } catch (requestError) {
-      setDeleteError(getApiErrorMessage(requestError));
+      setDeleteError(requestError?.response?.status === 409 && requestError?.response?.data?.message
+        ? requestError.response.data.message : getApiErrorMessage(requestError));
     } finally { setDeleting(false); }
+  }
+
+  async function confirmerCloture() {
+    if (!selectionCloture) return;
+    setClotureEnCours(true); setErreurCloture('');
+    try {
+      const offre = await cloturerOffre(selectionCloture.id);
+      setOffres((current) => current.map((item) => item.id === offre.id ? { ...item, ...offre } : item));
+      setSelectionCloture(null);
+    } catch (requestError) { setErreurCloture(getApiErrorMessage(requestError)); }
+    finally { setClotureEnCours(false); }
   }
 
   return <section className="content-section">
@@ -47,19 +73,17 @@ export default function EntrepriseOffresPage() {
     </div>
     <BackendError message={error} />
     {loading ? <LoadingMessage>Chargement de vos offres…</LoadingMessage> : !error && (offres.length ? <div className="table-wrap"><table className="offers-table">
-      <thead><tr><th>Titre</th><th>Secteur</th><th>Durée</th><th>Date limite</th><th>Nombre de candidatures</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Titre</th><th>Secteur</th><th>Durée</th><th>Capacité</th><th>Lieu</th><th>Période du stage</th><th>Date limite</th><th>Nombre de candidatures</th><th>Statut</th><th>Actions</th></tr></thead>
       <tbody>{offres.map((offre) => <tr key={offre.id}>
-        <td className="table-title">{offre.titre}</td><td>{offre.secteur}</td><td>{offre.duree} mois</td><td>{offre.dateLimite}</td><td><Link to={`/entreprise/candidatures?offreId=${offre.id}`}>{offre.nombreCandidatures}</Link></td>
-        <td><div className="table-actions"><Link to={`/entreprise/offres/${offre.id}/modifier`}>Modifier</Link><button type="button" className="text-danger" onClick={() => { setSelection(offre); setDeleteError(''); }}>Supprimer</button></div></td>
+        <td className="table-title">{offre.titre}</td><td>{offre.secteur}</td><td>{offre.duree} mois</td><td><OffreCapacity offre={offre} /></td><td>{typeof offre.lieu === 'string' && offre.lieu ? offre.lieu : 'Non précisé'}</td><td>{formatStageDate(offre.dateDebut)} – {formatStageDate(offre.dateFin)}</td><td>{offre.dateLimite}</td><td><Link to={`/entreprise/candidatures?offreId=${offre.id}`}>{offre.nombreCandidatures}</Link></td>
+        <td><div className="offre-capacity"><StatutBadge statut={offre.statut || 'OUVERTE'} />{offre.visible === false && <span className="status-badge visibility-hidden">Masquée</span>}</div></td>
+        <td><div className="table-actions"><Link to={`/entreprise/offres/${offre.id}/modifier`}>Modifier</Link>{offre.statut !== 'FERMEE' && <button type="button" onClick={() => { setSelectionCloture(offre); setErreurCloture(''); }}>Clôturer</button>}<button type="button" className="text-danger" onClick={() => { setSelection(offre); setDeleteError(''); }}>Supprimer</button></div></td>
       </tr>)}</tbody>
     </table></div> : <div className="empty-state"><h2>Vous n’avez pas encore d’offre</h2><p>Créez une offre pour la publier auprès des étudiants.</p></div>)}
 
-    {selection && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setSelection(null); }}>
-      <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-        <h2 id="delete-title">Supprimer cette offre ?</h2><p>L’offre « {selection.titre} » sera supprimée.</p>
-        <BackendError message={deleteError} />
-        <div className="modal-actions"><button type="button" className="secondary-button" disabled={deleting} onClick={() => setSelection(null)}>Annuler</button><button type="button" className="danger-button" disabled={deleting} onClick={confirmerSuppression}>{deleting ? 'Suppression…' : 'Supprimer'}</button></div>
-      </section>
-    </div>}
+    {selection && <ConfirmationModal title="Supprimer cette offre ?"
+      message={<>L’offre « {selection.titre} » sera supprimée.</>} confirmLabel="Supprimer"
+      error={deleteError} loading={deleting} onCancel={() => setSelection(null)} onConfirm={confirmerSuppression} />}
+    {selectionCloture && <ConfirmationModal title="Clôturer cette offre ?" message="Les étudiants ne pourront plus postuler à cette offre" confirmLabel="Clôturer" error={erreurCloture} loading={clotureEnCours} onCancel={() => setSelectionCloture(null)} onConfirm={confirmerCloture} />}
   </section>;
 }

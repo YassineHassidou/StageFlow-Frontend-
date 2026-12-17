@@ -1,4 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@font-face {
+  font-family: 'Inter';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   font-family: 'Inter', Arial, sans-serif;
@@ -7,8 +13,9 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --color-primary: #3A8DFF;
-  --color-primary-hover: #2679eb;
-  --color-link: #287fe8;
+  --color-primary-hover: #1254ad;
+  --color-link: #165cba;
+  --color-action: #1766cd;
   --color-text: #1f2937;
   --color-muted: #64748b;
   --color-error: #b42318;

@@ -11,7 +11,7 @@ const NAVIGATION = {
     { label: 'Mes offres', to: '/entreprise/offres' },
     { label: 'Candidatures', to: '/entreprise/candidatures' },
   ],
-  ADMIN: [{ label: 'Gestion', to: '/admin' }],
+  ADMIN: [{ label: 'Gestion', to: '/admin', end: true }, { label: 'Offres', to: '/admin/offres' }, { label: 'Stages', to: '/admin/candidatures' }],
 };
 
 const ROLE_LABEL = { ETUDIANT: 'Étudiant', ENTREPRISE: 'Entreprise', ADMIN: 'Admin' };
@@ -29,6 +29,7 @@ export default function Navbar() {
       {(NAVIGATION[user?.role] || []).map((item) => <NavLink
         className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
         to={item.to}
+        end={item.end}
         key={item.label}
       >{item.icon === 'user' && <svg className="nav-user-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6.5 7a6.5 6.5 0 0 1 13 0v.5h-13V17Z" fill="currentColor" /></svg>}{item.label}</NavLink>)}
     </nav>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getOffres } from '../api/offresApi.js';
 import { getApiErrorMessage } from '../api/apiError.js';
 import { isInvalidApiResponse, objectArrayOrThrow } from '../api/responseGuards.js';
@@ -14,23 +14,33 @@ export default function EtudiantOffresPage() {
   const [error, setError] = useState('');
   const secteurs = useMemo(() => [...new Set(offres.map((offre) => offre.secteur).filter(Boolean))].sort(), [offres]);
 
+  const lecture = useRef(null);
+
   async function chargerOffres(filtres = {}) {
+    lecture.current?.abort();
+    const controller = new AbortController();
+    lecture.current = controller;
     setLoading(true);
     setError('');
     try {
-      setOffres(objectArrayOrThrow(await getOffres(filtres)).filter((offre) =>
+      const resultats = await getOffres(filtres, controller.signal);
+      if (controller.signal.aborted) return;
+      setOffres(objectArrayOrThrow(resultats).filter((offre) =>
         (typeof offre.id === 'number' || typeof offre.id === 'string')
         && typeof offre.titre === 'string' && typeof offre.nomEntreprise === 'string'
         && typeof offre.secteur === 'string' && Number.isFinite(Number(offre.duree))
         && typeof offre.dateLimite === 'string'));
     } catch (requestError) {
-      setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError));
+      if (!controller.signal.aborted) setError(isInvalidApiResponse(requestError) ? 'La réponse reçue pour les offres est invalide.' : getApiErrorMessage(requestError));
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }
 
-  useEffect(() => { chargerOffres(); }, []);
+  useEffect(() => {
+    chargerOffres();
+    return () => lecture.current?.abort();
+  }, []);
 
   function rechercher(event) {
     event.preventDefault();
